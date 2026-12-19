@@ -29,25 +29,24 @@ public final class AmbientEffects {
         if (density <= 0.001f) return;
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        // At maximum density this averages to just under one spawn attempt per second.
-        if (random.nextFloat() > 0.045f * density) return;
+        // A visible but restrained ambient effect: about one spawn check every few ticks at high quality.
+        if (random.nextFloat() > 0.12f * density) return;
 
         int count = config.quality.equals("LOW") ? 1 : (random.nextFloat() < density ? 2 : 1);
         for (int i = 0; i < count; i++) {
-            double x = player.getX() + random.nextDouble(-11.0, 11.0);
-            double y = player.getY() + random.nextDouble(1.0, 8.0);
-            double z = player.getZ() + random.nextDouble(-11.0, 11.0);
+            double x = player.getX() + random.nextDouble(-9.0, 9.0);
+            double y = player.getY() + random.nextDouble(1.0, 7.0);
+            double z = player.getZ() + random.nextDouble(-9.0, 9.0);
             BlockPos pos = BlockPos.ofFloored(x, y, z);
 
-            // Keep particles near open spaces and avoid spending time inside solid blocks.
             if (!world.getBlockState(pos).isAir()) continue;
             ParticleEffect particle = chooseParticle(world, random.nextFloat());
             world.addParticle(
                     particle,
                     x, y, z,
-                    random.nextDouble(-0.006, 0.006),
-                    random.nextDouble(-0.004, 0.008),
-                    random.nextDouble(-0.006, 0.006)
+                    random.nextDouble(-0.008, 0.008),
+                    random.nextDouble(-0.006, 0.010),
+                    random.nextDouble(-0.008, 0.008)
             );
         }
     }

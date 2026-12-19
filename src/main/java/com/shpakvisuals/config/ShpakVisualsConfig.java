@@ -18,10 +18,11 @@ public final class ShpakVisualsConfig {
     private static final Path CONFIG_PATH = FabricLoader.getInstance()
             .getConfigDir().resolve("shpak-visuals.json");
 
+    public int configVersion = 2;
     public boolean enabled = true;
     public boolean fogEnabled = true;
     public boolean ambientParticles = true;
-    public String preset = VisualPreset.SHPAK_CINEMATIC.name();
+    public String preset = VisualPreset.PULSE.name();
     public String quality = "BALANCED";
     public Map<String, PresetSettings> presetSettings = new HashMap<>();
 
@@ -38,7 +39,12 @@ public final class ShpakVisualsConfig {
     public PresetSettings currentSettings() {
         VisualPreset selected = selectedPreset();
         if (presetSettings == null) presetSettings = new HashMap<>();
-        return presetSettings.computeIfAbsent(selected.name(), ignored -> PresetSettings.defaults(selected));
+        PresetSettings current = presetSettings.get(selected.name());
+        if (current == null) {
+            current = PresetSettings.defaults(selected);
+            presetSettings.put(selected.name(), current);
+        }
+        return current;
     }
 
     public float qualityParticleScale() {
@@ -75,6 +81,7 @@ public final class ShpakVisualsConfig {
                 ShpakVisualsConfig loaded = GSON.fromJson(reader, ShpakVisualsConfig.class);
                 if (loaded != null) {
                     loaded.sanitize();
+                    loaded.save();
                     return loaded;
                 }
             } catch (Exception exception) {
@@ -88,7 +95,19 @@ public final class ShpakVisualsConfig {
 
     private void sanitize() {
         if (presetSettings == null) presetSettings = new HashMap<>();
-        if (preset == null) preset = VisualPreset.SHPAK_CINEMATIC.name();
+
+        // One-time upgrade from 0.1.0: select a more visible starting preset.
+        if (configVersion < 2) {
+            preset = VisualPreset.PULSE.name();
+            PresetSettings pulse = presetSettings.computeIfAbsent(
+                    VisualPreset.PULSE.name(), ignored -> PresetSettings.defaults(VisualPreset.PULSE));
+            pulse.tintStrength = Math.max(pulse.tintStrength, 0.95f);
+            pulse.fogDensity = Math.max(pulse.fogDensity, 0.36f);
+            pulse.particleDensity = Math.max(pulse.particleDensity, 0.78f);
+            configVersion = 2;
+        }
+
+        if (preset == null) preset = VisualPreset.PULSE.name();
         preset = selectedPreset().name();
         if (quality == null || !(quality.equals("LOW") || quality.equals("BALANCED") || quality.equals("HIGH"))) {
             quality = "BALANCED";
@@ -96,7 +115,9 @@ public final class ShpakVisualsConfig {
         for (VisualPreset visualPreset : VisualPreset.values()) {
             presetSettings.computeIfAbsent(visualPreset.name(), ignored -> PresetSettings.defaults(visualPreset));
         }
-        presetSettings.values().forEach(PresetSettings::sanitize);
+        presetSettings.values().forEach(value -> {
+            if (value != null) value.sanitize();
+        });
     }
 
     public static final class PresetSettings {
@@ -113,7 +134,7 @@ public final class ShpakVisualsConfig {
             settings.fogDensity = preset.defaultFogDensity;
             settings.tintStrength = preset.tintScale;
             settings.saturation = preset.defaultSaturation;
-            settings.particleDensity = 0.48f;
+            settings.particleDensity = 0.78f;
             return settings;
         }
 

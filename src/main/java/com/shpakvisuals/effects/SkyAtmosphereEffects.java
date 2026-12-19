@@ -27,18 +27,18 @@ public final class SkyAtmosphereEffects {
         float g = vanilla.y;
         float b = vanilla.z;
 
-        // Preserve vanilla biome/weather colour as the base and apply a restrained preset tint.
-        float tint = ShpakVisualsConfig.clamp(settings.tintStrength * preset.tintScale * 0.085f * dimensionScale, 0.0f, 0.20f);
+        // Grade the actual rendered world fog colour while retaining the vanilla biome base.
+        float tint = ShpakVisualsConfig.clamp(settings.tintStrength * 0.24f * dimensionScale, 0.0f, 0.30f);
         r = lerp(r, preset.red, tint);
         g = lerp(g, preset.green, tint);
         b = lerp(b, preset.blue, tint);
 
-        // A gentle warm lift during sunrise and sunset in the Overworld.
+        // Warm lift at dawn and dusk, blended smoothly over the day.
         if (world.getRegistryKey().equals(World.OVERWORLD)) {
             float day = (world.getTimeOfDay() % 24000L) / 24000.0f;
             float dawn = 1.0f - Math.min(1.0f, cyclicDistance(day, 0.0f) / 0.085f);
             float sunset = 1.0f - Math.min(1.0f, Math.abs(day - 0.5f) / 0.085f);
-            float warm = Math.max(dawn, sunset) * 0.075f * settings.tintStrength;
+            float warm = Math.max(dawn, sunset) * 0.10f * settings.tintStrength;
             r = lerp(r, 0.98f, warm);
             g = lerp(g, 0.63f, warm);
             b = lerp(b, 0.42f, warm);
@@ -58,8 +58,7 @@ public final class SkyAtmosphereEffects {
         if (fogType != BackgroundRenderer.FogType.FOG_TERRAIN) return vanilla;
 
         float density = config.currentSettings().fogDensity;
-        // 0 = vanilla distance, 1 = a closer but still playable atmospheric horizon.
-        float rangeScale = 1.0f - density * 0.34f;
+        float rangeScale = 1.0f - density * 0.48f;
         float start = Math.max(0.0f, vanilla.start() * rangeScale);
         float end = Math.max(start + 8.0f, vanilla.end() * rangeScale);
         return new Fog(start, end, vanilla.shape(), vanilla.red(), vanilla.green(),
