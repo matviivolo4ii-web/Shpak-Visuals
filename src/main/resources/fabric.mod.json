@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "shpakvisuals",
+  "version": "\${version}",
+  "name": "Shpak Visuals",
+  "description": "A client-side visual enhancement mod with atmospheric fog grading, ambient world particles, and editable visual presets.",
+  "authors": ["Shpak Visuals Team"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.shpakvisuals.ShpakVisualsClient"
+    ]
+  },
+  "mixins": [
+    "shpakvisuals.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

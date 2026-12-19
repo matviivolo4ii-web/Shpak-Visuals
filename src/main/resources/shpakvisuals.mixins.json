@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.shpakvisuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BackgroundRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
