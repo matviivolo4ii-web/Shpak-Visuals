@@ -1,13 +1,13 @@
 plugins {
-    id 'fabric-loom' version "\${loom_version}"
+    id 'fabric-loom' version '1.9.2'
     id 'maven-publish'
 }
 
-version = project.mod_version
-group = project.maven_group
+version = '0.1.0'
+group = 'com.shpakvisuals'
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = 'shpak-visuals'
 }
 
 repositories {
@@ -16,17 +16,10 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:\${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:\${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:\${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:\${project.fabric_api_version}"
-}
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
-    }
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings 'net.fabricmc:yarn:1.21.4+build.8:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.9'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -40,7 +33,5 @@ java {
 }
 
 jar {
-    from('LICENSE') {
-        rename { "\${it}_\${project.base.archivesName.get()}" }
-    }
+    from('LICENSE')
 }
