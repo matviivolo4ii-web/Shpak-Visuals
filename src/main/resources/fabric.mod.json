@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "shpakvisuals",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "Shpak Visuals",
   "description": "A client-side visual enhancement mod with atmospheric fog grading, ambient world particles, and editable visual presets.",
   "authors": ["Shpak Visuals Team"],
